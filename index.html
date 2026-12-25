@@ -15503,6 +15503,45 @@ window.addEventListener('load', function() {
   setTimeout(fixAdminLoginDirect, 600);
 })();
 } catch (e) {}
+  ;try {
+(function() {
+  function forceAdminEnter() {
+    var inp = document.getElementById('adminPassInput');
+    var val = (inp ? inp.value : '').trim();
+    if (val !== '7777') return alert('❌ Неверный пароль!');
+
+    var s = { role: 'admin', tier: 'admin', key: 'ADMIN', tg: '@kassik_official', expiresAt: Date.now() + 315360000000 };
+    window.session = s;
+    localStorage.setItem('mm_session_v1', JSON.stringify(s));
+    localStorage.setItem('mm_tg_username', '@kassik_official');
+
+    var el = inp;
+    while (el && el.parentElement && el.parentElement !== document.body) {
+      el = el.parentElement;
+    }
+    if (el && el.id !== 'appScreen') {
+      el.classList.add('hide');
+      el.style.display = 'none';
+    }
+    var app = document.getElementById('appScreen');
+    if (app) { app.classList.remove('hide'); app.style.display = 'block'; }
+    var navAdm = document.getElementById('navAdmin');
+    if (navAdm) { navAdm.classList.remove('hide'); navAdm.style.display = 'flex'; }
+    if (typeof window.renderAprKeys === 'function') window.renderAprKeys();
+    if (typeof window.scanBybitMarket === 'function') window.scanBybitMarket();
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    var inp = document.getElementById('adminPassInput');
+    if (btn && inp && inp.offsetParent !== null && /войти/i.test(btn.textContent || '')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      forceAdminEnter();
+    }
+  }, true);
+})();
+} catch (e) {}
 </script>
 </body>
 </html>
