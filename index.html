@@ -15451,7 +15451,58 @@ window.addEventListener('load', function() {
   }, 1500);
 })();
 } catch (e) {}
+;try {
+(function() {
+  function fixAdminLoginDirect() {
+    var passInp = document.getElementById('adminPassInput');
+    var admBox = document.getElementById('adminAuthBox');
+    var usrBox = document.getElementById('userAuthBox');
 
+    // Чиним переключение вкладок «Юзер / Создатель» на экране входа
+    document.querySelectorAll('#loginScreen button, #authScreen button').forEach(function(btn) {
+      var txt = (btn.textContent || '').toLowerCase();
+      if (txt.indexOf('создател') !== -1 || txt.indexOf('admin') !== -1) {
+        btn.onclick = function() {
+          if (usrBox) usrBox.classList.add('hide');
+          if (admBox) admBox.classList.remove('hide');
+        };
+      }
+      if (txt.indexOf('войти') !== -1 && admBox && !admBox.classList.contains('hide')) {
+        btn.onclick = function() { window.loginAsAdmin(); };
+      }
+    });
+
+    // Железобетонный вход в Админку по паролю 7777
+    window.loginAsAdmin = function() {
+      var val = (passInp ? passInp.value : '').trim();
+      if (val !== '7777') return alert('❌ Неверный пароль создателя!');
+
+      var admSess = { role: 'admin', tier: 'admin', key: 'ADMIN', tg: '@kassik_official', expiresAt: Date.now() + 315360000000 };
+      window.session = admSess;
+      localStorage.setItem('mm_session_v1', JSON.stringify(admSess));
+      localStorage.setItem('mm_tg_username', '@kassik_official');
+
+      var lScr = document.getElementById('loginScreen') || document.getElementById('authScreen');
+      var aScr = document.getElementById('appScreen');
+      if (lScr) lScr.classList.add('hide');
+      if (aScr) aScr.classList.remove('hide');
+
+      var navAdm = document.getElementById('navAdmin');
+      if (navAdm) { navAdm.classList.remove('hide'); navAdm.style.display = 'flex'; }
+      if (typeof window.renderAprKeys === 'function') window.renderAprKeys();
+      if (typeof window.scanBybitMarket === 'function') window.scanBybitMarket();
+    };
+
+    if (admBox) {
+      var admBtn = admBox.querySelector('button');
+      if (admBtn) admBtn.onclick = function() { window.loginAsAdmin(); };
+    }
+  }
+
+  fixAdminLoginDirect();
+  setTimeout(fixAdminLoginDirect, 600);
+})();
+} catch (e) {}
 </script>
 </body>
 </html>
