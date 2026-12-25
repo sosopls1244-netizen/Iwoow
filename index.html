@@ -15542,6 +15542,64 @@ window.addEventListener('load', function() {
   }, true);
 })();
 } catch (e) {}
+  ;try {
+(function() {
+  function getVisibleAdminPass() {
+    var byId = document.getElementById('adminPassInput');
+    if (byId && byId.value) return byId.value.trim();
+    var inputs = document.querySelectorAll('input[type="password"], input');
+    for (var i = 0; i < inputs.length; i++) {
+      if (inputs[i].offsetParent !== null && (inputs[i].value || '').trim() === '7777') {
+        return '7777';
+      }
+    }
+    return '';
+  }
+
+  window.loginAsAdmin = function() {
+    if (getVisibleAdminPass() !== '7777') {
+      return alert('❌ Неверный пароль создателя!');
+    }
+    var s = { role: 'admin', tier: 'admin', key: 'ADMIN', tg: '@kassik_official', expiresAt: Date.now() + 315360000000 };
+    window.session = s;
+    localStorage.setItem('mm_session_v1', JSON.stringify(s));
+    localStorage.setItem('mm_tg_username', '@kassik_official');
+
+    var authEl = document.getElementById('loginScreen') || document.getElementById('authScreen');
+    if (!authEl) {
+      var anyInp = document.querySelector('input');
+      while (anyInp && anyInp.parentElement && anyInp.parentElement !== document.body) {
+        anyInp = anyInp.parentElement;
+      }
+      authEl = anyInp;
+    }
+    if (authEl && authEl.id !== 'appScreen') {
+      authEl.classList.add('hide');
+      authEl.style.display = 'none';
+    }
+
+    var app = document.getElementById('appScreen');
+    if (app) { app.classList.remove('hide'); app.style.display = 'block'; }
+
+    var navAdm = document.getElementById('navAdmin');
+    if (navAdm) { navAdm.classList.remove('hide'); navAdm.style.display = 'flex'; }
+
+    if (typeof window.renderAprKeys === 'function') window.renderAprKeys();
+    if (typeof window.scanBybitMarket === 'function') window.scanBybitMarket();
+  };
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var txt = (btn.textContent || '').toLowerCase();
+    if (txt.indexOf('войти') !== -1 && getVisibleAdminPass() === '7777') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.loginAsAdmin();
+    }
+  }, true);
+})();
+} catch (e) {}
 </script>
 </body>
 </html>
